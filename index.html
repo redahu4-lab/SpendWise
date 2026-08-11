@@ -1,0 +1,649 @@
+
+  <!DOCTYPE html>
+  <html lang="ar" dir="rtl">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ميزانية العائلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#F4F7F3;
+      --surface:#FFFFFF;
+      --ink:#20291F;
+      --muted:#6C7A6A;
+      --primary:#2E7A57;
+      --primary-dark:#1F5C40;
+      --primary-soft:#E4F1EA;
+      --accent:#3D5B96;
+      --accent-soft:#E7ECF7;
+      --warn:#C08A2E;
+      --warn-soft:#FBF0DC;
+      --danger:#C1503F;
+      --danger-soft:#FAE6E2;
+      --line:#E3E8E0;
+      --shadow:0 8px 24px rgba(32,41,31,0.07);
+    }
+    *{box-sizing:border-box;}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',sans-serif;min-height:100vh;}
+    .shell{max-width:1080px;margin:0 auto;padding:28px 20px 100px;}
+  
+    .topbar{display:flex;align-items:center;gap:14px;margin-bottom:24px;}
+    .logo-badge{width:48px;height:48px;border-radius:14px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none;box-shadow:var(--shadow);}
+    .topbar h1{margin:0;font-size:21px;font-weight:800;}
+    .topbar p{margin:2px 0 0;font-size:12.5px;color:var(--muted);}
+  
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px;}
+    .card h2{margin:0 0 16px;font-size:17px;font-weight:800;}
+    .card h3{margin:0 0 12px;font-size:14.5px;font-weight:700;color:var(--ink);}
+  
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+    input[type=number],input[type=text],input[type=tel],input[type=email],select,textarea,input[type=password]{
+      width:100%;background:#FAFBF9;border:1px solid var(--line);border-radius:10px;color:var(--ink);
+      padding:10px 12px;font-family:'Cairo',sans-serif;font-size:14px;transition:border-color .15s;
+    }
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);}
+    textarea{min-height:90px;resize:vertical;}
+  
+    .income-card label{font-size:14px;color:var(--ink);font-weight:700;margin-bottom:8px;}
+    #income-input{font-size:20px;font-weight:800;padding:14px;}
+  
+    .equalizer{margin-top:18px;}
+    .eq-bar-track{height:14px;border-radius:20px;background:var(--line);overflow:hidden;}
+    .eq-bar-fill{height:100%;border-radius:20px;background:var(--primary);width:0%;transition:width .35s ease, background .35s ease;}
+    .eq-message{margin:10px 0 0;font-size:13.5px;font-weight:700;text-align:center;}
+    .eq-message.ok{color:var(--primary-dark);}
+    .eq-message.under{color:var(--warn);}
+    .eq-message.over{color:var(--danger);}
+  
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+    .btn{font-family:'Cairo',sans-serif;font-weight:700;font-size:13.5px;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--primary);background:var(--primary);color:#fff;transition:background .15s;}
+    .btn:hover{background:var(--primary-dark);}
+    .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+    .btn.ghost:hover{border-color:var(--primary);}
+    .btn.small{padding:7px 13px;font-size:12.5px;}
+    .btn.danger-o{background:transparent;color:var(--danger);border-color:var(--danger-soft);}
+    .btn.danger-o:hover{background:var(--danger-soft);}
+  
+    .child-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:#FCFDFB;}
+    .child-top{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;}
+    .child-top .field{flex:1;min-width:140px;}
+    .field{margin-bottom:0;}
+    .row-gap{display:flex;gap:10px;flex-wrap:wrap;}
+    .row-gap .field{flex:1;min-width:130px;margin-bottom:12px;}
+  
+    .lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px;}
+    .lesson-field label{font-size:11.5px;}
+    .child-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);}
+    .child-total{font-size:13px;font-weight:700;color:var(--primary-dark);}
+  
+    .expense-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;}
+    .expense-cat{border:1px solid var(--line);border-radius:14px;padding:16px;background:#FCFDFB;}
+    .expense-cat .field{margin-bottom:10px;}
+    .expense-cat .field label{font-size:12px;}
+    .cat-total{margin-top:8px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--accent);}
+  
+    .summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+    .summary-row:last-of-type{border-bottom:none;}
+    .summary-row span:first-child{color:var(--muted);}
+    .summary-row span:last-child{font-weight:700;}
+    .grand-total{margin-top:14px;padding-top:14px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;font-size:16px;font-weight:800;}
+  
+    footer{text-align:center;font-size:12px;color:var(--muted);padding:24px 10px 10px;}
+    .admin-link{display:block;margin-top:8px;color:var(--line);cursor:pointer;font-size:10.5px;}
+    .admin-link:hover{color:var(--muted);}
+  
+    /* WhatsApp floating widget */
+    .wa-widget{position:fixed;bottom:22px;left:22px;z-index:40;display:flex;align-items:center;gap:10px;}
+    .wa-btn{width:58px;height:58px;border-radius:50%;background:#2E7A57;border:none;box-shadow:0 10px 26px rgba(46,122,87,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+    .wa-btn svg{width:28px;height:28px;}
+    .wa-tooltip{background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:10px;white-space:nowrap;opacity:0;transform:translateX(-6px);transition:opacity .4s, transform .4s;pointer-events:none;}
+    .wa-tooltip.show{opacity:1;transform:translateX(0);}
+  
+    /* modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(20,28,20,0.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;}
+    .modal-overlay[hidden]{display:none;}
+    .modal-box{background:var(--surface);border-radius:16px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.25);max-height:88vh;overflow-y:auto;}
+    .modal-box h2{margin:0 0 4px;font-size:17px;font-weight:800;}
+    .modal-box .sub{font-size:12.5px;color:var(--muted);margin:0 0 18px;}
+    .modal-box .field{margin-bottom:14px;}
+    .modal-actions{display:flex;gap:10px;margin-top:6px;}
+    .modal-actions .btn{flex:1;}
+    .close-x{position:absolute;left:18px;top:16px;background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;}
+    .modal-box{position:relative;}
+    .error-text{color:var(--danger);font-size:12px;margin-bottom:10px;display:none;}
+  
+    .msg-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;}
+    .msg-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;}
+    .msg-meta{font-size:11.5px;color:var(--muted);margin-top:3px;}
+    .msg-body{font-size:13px;margin-top:8px;line-height:1.8;white-space:pre-wrap;}
+    .msg-actions{margin-top:10px;}
+    .empty-note{text-align:center;color:var(--muted);font-size:13px;padding:20px;}
+  </style>
+  </head>
+  <body>
+  <div class="shell" id="app">
+  
+    <div class="topbar">
+      <div class="logo-badge">م</div>
+      <div>
+        <h1>ميزانية العائلة</h1>
+        <p>خططي دخل ومصاريف الأسرة بالتفصيل</p>
+      </div>
+    </div>
+  
+    <div class="card income-card">
+      <label>الدخل الشهري الإجمالي (جنيه)</label>
+      <input type="number" id="income-input" placeholder="مثال: 15000" min="0">
+      <div class="equalizer">
+        <div class="eq-bar-track"><div class="eq-bar-fill" id="eq-fill"></div></div>
+        <p class="eq-message ok" id="eq-message">من فضلك أدخلي الدخل الشهري أولاً</p>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="section-head">
+        <h2>تعليم الأبناء والدروس الخصوصية</h2>
+        <button class="btn" id="add-child-btn">+ إضافة ابن / ابنة</button>
+      </div>
+      <div id="children-list"></div>
+      <div class="cat-total" style="border-top:1px dashed var(--line);padding-top:12px;">
+        إجمالي مصاريف التعليم: <span id="children-total">0</span> جنيه
+      </div>
+    </div>
+  
+    <div class="card">
+      <h2>المصاريف المعيشية الشاملة</h2>
+      <div class="expense-grid" id="expense-grid"></div>
+    </div>
+  
+    <div class="card summary-card">
+      <h2>الملخص الكلي</h2>
+      <div id="summary-rows"></div>
+      <div class="grand-total">
+        <span>إجمالي المصروفات</span>
+        <span id="grand-total-val">0 جنيه</span>
+      </div>
+    </div>
+  
+    <footer>
+      تم التنفيذ والتخطيط من قبل المبرمج ꧁★ 𝐇 𝐔 𝐒 𝐒 𝐄 𝐈 𝐍&nbsp;&nbsp;𝐑 𝐄 𝐃 𝐀 ★꧂
+      <span class="admin-link" id="admin-link">لوحة التحكم</span>
+    </footer>
+  </div>
+  
+  <!-- WhatsApp floating widget -->
+  <div class="wa-widget">
+    <div class="wa-tooltip" id="wa-tooltip">تواصل مع المبرمج حسين</div>
+    <button class="wa-btn" id="wa-btn" aria-label="تواصل معنا">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 4C9.373 4 4 9.373 4 16c0 2.386.703 4.61 1.912 6.47L4.5 28l5.7-1.37A11.93 11.93 0 0 0 16 28c6.627 0 12-5.373 12-12S22.627 4 16 4Z" fill="#fff"/>
+        <path d="M11.5 10.7c-.3-.66-.55-.67-.83-.68-.22-.01-.47-.01-.72-.01-.25 0-.65.09-.99.44-.34.35-1.3 1.27-1.3 3.1s1.33 3.6 1.52 3.85c.19.25 2.58 4.13 6.38 5.63 3.15 1.24 3.79.99 4.48.93.69-.06 2.22-.9 2.53-1.78.31-.87.31-1.62.22-1.78-.09-.16-.34-.25-.72-.44-.37-.19-2.22-1.1-2.57-1.22-.34-.13-.6-.19-.85.19-.25.37-.97 1.22-1.19 1.47-.22.25-.44.28-.81.09-.37-.19-1.57-.58-2.99-1.85-1.1-.98-1.85-2.19-2.07-2.56-.22-.37-.02-.57.17-.75.17-.17.37-.44.56-.66.19-.22.25-.37.37-.62.13-.25.06-.47-.03-.66-.09-.19-.82-2.06-1.16-2.84Z" fill="#2E7A57"/>
+      </svg>
+    </button>
+  </div>
+  
+  <!-- Contact modal -->
+  <div class="modal-overlay" id="contact-modal" hidden>
+    <div class="modal-box">
+      <button class="close-x" id="contact-close">✕</button>
+      <h2>تواصل مع المبرمج حسين</h2>
+      <p class="sub">اكتب بياناتك وهيوصلك رد في أقرب وقت.</p>
+      <div class="field"><label>الاسم الكامل</label><input type="text" id="c-name"></div>
+      <div class="field"><label>رقم الهاتف</label><input type="tel" id="c-phone"></div>
+      <div class="field"><label>البريد الإلكتروني</label><input type="email" id="c-email"></div>
+      <div class="field"><label>الرسالة</label><textarea id="c-msg"></textarea></div>
+      <div class="error-text" id="c-error">من فضلك املأ كل الحقول.</div>
+      <div class="modal-actions">
+        <button class="btn" id="c-submit">إرسال</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Admin gate + panel -->
+  <div class="modal-overlay" id="admin-modal" hidden>
+    <div class="modal-box" id="admin-box"></div>
+  </div>
+  
+  <script>
+  /* ---------------- state ---------------- */
+  const ADMIN_CODE = "381500";
+  
+  const STAGES = {
+    "ابتدائي": ["أولى ابتدائي","تانية ابتدائي","تالتة ابتدائي","رابعة ابتدائي","خامسة ابتدائي","سادسة ابتدائي"],
+    "إعدادي": ["أولى إعدادي","تانية إعدادي","تالتة إعدادي"],
+    "ثانوي": ["أولى ثانوي","تانية ثانوي","تالتة ثانوي"]
+  };
+  
+  const EXPENSE_CATS = [
+    { key:"bills", title:"الفواتير والالتزامات", fields:[
+      ["rent","إيجار"],["electricity","كهرباء"],["water","مياه"],["gas","غاز"],
+      ["internet","إنترنت"],["maintenance","صيانة"],["garbage","قمامة"]
+    ]},
+    { key:"food", title:"الطعام والشراب", fields:[
+      ["rations","تموين"],["produce","خضار وفاكهة"],["meat","لحوم وأسماك"],["supermarket","سوبر ماركت"]
+    ]},
+    { key:"transport", title:"المواصلات والتنقلات", fields:[
+      ["daily","مواصلات يومية"],["fuel","بنزين"],["carMaintenance","صيانة سيارة / تاكسي"]
+    ]},
+    { key:"health", title:"الصحة والعلاج", fields:[
+      ["medicine","أدوية شهرية"],["checkups","كشوفات وطوارئ طبية"]
+    ]},
+    { key:"personal", title:"الالتزامات الشخصية والادخار", fields:[
+      ["allowance","مصروف شخصي"],["emergency","طوارئ"],["savings","تحويش / ادخار ثابت"]
+    ]}
+  ];
+  
+  let state = {
+    income: 0,
+    children: [],
+    bills:{}, food:{}, transport:{}, health:{}, personal:{}
+  };
+  let nextChildId = 1;
+  let saveTimer = null;
+  
+  /* ---------------- storage ---------------- */
+  async function loadState(){
+    try{
+      const res = await window.storage.get('family-budget-data', false);
+      if(res && res.value){
+        const saved = JSON.parse(res.value);
+        state = Object.assign(state, saved);
+        nextChildId = (state.children.reduce((m,c)=>Math.max(m,c.id),0) || 0) + 1;
+      }
+    }catch(e){ /* no saved data yet */ }
+  }
+  
+  function queueSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try{ await window.storage.set('family-budget-data', JSON.stringify(state), false); }catch(e){}
+    }, 500);
+  }
+  
+  async function loadMessages(){
+    try{
+      const res = await window.storage.get('support-messages', true);
+      return res && res.value ? JSON.parse(res.value) : [];
+    }catch(e){ return []; }
+  }
+  async function saveMessages(msgs){
+    await window.storage.set('support-messages', JSON.stringify(msgs), true);
+  }
+  
+  /* ---------------- helpers ---------------- */
+  function num(v){ return Number(v) || 0; }
+  function fmt(v){ return num(v).toLocaleString('en-US'); }
+  function catTotal(catKey){
+    return Object.values(state[catKey] || {}).reduce((a,b)=>a+num(b),0);
+  }
+  function childTotal(child){
+    return (child.lessonPrices || []).reduce((a,b)=>a+num(b),0);
+  }
+  function childrenTotal(){
+    return state.children.reduce((a,c)=>a+childTotal(c),0);
+  }
+  function grandTotal(){
+    return childrenTotal() + EXPENSE_CATS.reduce((a,c)=>a+catTotal(c.key),0);
+  }
+  
+  /* ---------------- render: static skeleton pieces ---------------- */
+  function buildExpenseGrid(){
+    const grid = document.getElementById('expense-grid');
+    grid.innerHTML = EXPENSE_CATS.map(cat => `
+      <div class="expense-cat">
+        <h3>${cat.title}</h3>
+        ${cat.fields.map(([key,label]) => `
+          <div class="field">
+            <label>${label}</label>
+            <input type="number" min="0" placeholder="0" data-cat="${cat.key}" data-key="${key}" class="expense-input">
+          </div>
+        `).join('')}
+        <div class="cat-total">الإجمالي: <span id="total-${cat.key}">0</span> جنيه</div>
+      </div>
+    `).join('');
+  
+    grid.querySelectorAll('.expense-input').forEach(inp => {
+      const c = inp.getAttribute('data-cat');
+      const k = inp.getAttribute('data-key');
+      inp.value = state[c][k] || '';
+      inp.addEventListener('input', () => {
+        state[c][k] = inp.value;
+        updateTotals();
+        queueSave();
+      });
+    });
+  }
+  
+  /* ---------------- children (dynamic) ---------------- */
+  function addChild(){
+    state.children.push({ id: nextChildId++, name:'', stage:'', grade:'', lessonCount:0, lessonPrices:[] });
+    renderChildren();
+    updateTotals();
+    queueSave();
+  }
+  
+  function removeChild(id){
+    state.children = state.children.filter(c => c.id !== id);
+    renderChildren();
+    updateTotals();
+    queueSave();
+  }
+  
+  function renderChildren(){
+    const wrap = document.getElementById('children-list');
+    if(state.children.length === 0){
+      wrap.innerHTML = `<p class="empty-note">مفيش أبناء مضافين لسه. دوسي "إضافة ابن / ابنة".</p>`;
+      return;
+    }
+  
+    wrap.innerHTML = state.children.map((c, idx) => `
+      <div class="child-card" data-id="${c.id}">
+        <div class="child-top">
+          <div class="field">
+            <label>اسم الابن / الابنة</label>
+            <input type="text" class="c-name" placeholder="مثال: ولد ${idx+1}" value="${escapeAttr(c.name)}">
+          </div>
+          <div class="field">
+            <label>المرحلة الدراسية</label>
+            <select class="c-stage">
+              <option value="">اختاري المرحلة</option>
+              ${Object.keys(STAGES).map(s => `<option value="${s}" ${c.stage===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>الصف</label>
+            <select class="c-grade" ${!c.stage ? 'disabled' : ''}>
+              <option value="">${c.stage ? 'اختاري الصف' : '— اختاري المرحلة أولاً —'}</option>
+              ${(STAGES[c.stage]||[]).map(g => `<option value="${g}" ${c.grade===g?'selected':''}>${g}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field" style="max-width:130px;">
+            <label>عدد الدروس</label>
+            <input type="number" min="0" class="c-lesson-count" value="${c.lessonCount || ''}" placeholder="0">
+          </div>
+        </div>
+  
+        <div class="lessons-grid">
+          ${(c.lessonPrices||[]).map((price, i) => `
+            <div class="lesson-field">
+              <label>سعر درس ${i+1}</label>
+              <input type="number" min="0" class="c-lesson-price" data-idx="${i}" value="${price || ''}" placeholder="0">
+            </div>
+          `).join('')}
+        </div>
+  
+        <div class="child-foot">
+          <span class="child-total">إجمالي دروس ${c.name ? escapeHtml(c.name) : ('الابن ' + (idx+1))}: ${fmt(childTotal(c))} جنيه</span>
+          <button class="btn small danger-o remove-child">حذف</button>
+        </div>
+      </div>
+    `).join('');
+  
+    wrap.querySelectorAll('.child-card').forEach(card => {
+      const id = Number(card.getAttribute('data-id'));
+      const child = state.children.find(c => c.id === id);
+  
+      card.querySelector('.c-name').addEventListener('input', e => {
+        child.name = e.target.value;
+        card.querySelector('.child-total').textContent =
+          `إجمالي دروس ${child.name || 'الابن'}: ${fmt(childTotal(child))} جنيه`;
+        queueSave();
+      });
+  
+      card.querySelector('.c-stage').addEventListener('change', e => {
+        child.stage = e.target.value;
+        child.grade = '';
+        renderChildren();
+        updateTotals();
+        queueSave();
+      });
+  
+      card.querySelector('.c-grade').addEventListener('change', e => {
+        child.grade = e.target.value;
+        queueSave();
+      });
+  
+      card.querySelector('.c-lesson-count').addEventListener('input', e => {
+        const n = Math.max(0, Math.min(30, Number(e.target.value) || 0));
+        const prices = child.lessonPrices || [];
+        const newPrices = [];
+        for(let i=0;i<n;i++) newPrices.push(prices[i] || '');
+        child.lessonCount = n;
+        child.lessonPrices = newPrices;
+        renderChildren();
+        updateTotals();
+        queueSave();
+      });
+  
+      card.querySelectorAll('.c-lesson-price').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const i = Number(e.target.getAttribute('data-idx'));
+          child.lessonPrices[i] = e.target.value;
+          card.querySelector('.child-total').textContent =
+            `إجمالي دروس ${child.name || 'الابن'}: ${fmt(childTotal(child))} جنيه`;
+          updateTotals();
+          queueSave();
+        });
+      });
+  
+      card.querySelector('.remove-child').addEventListener('click', () => removeChild(id));
+    });
+  }
+  
+  /* ---------------- totals + equalizer ---------------- */
+  function updateTotals(){
+    EXPENSE_CATS.forEach(cat => {
+      const el = document.getElementById('total-' + cat.key);
+      if(el) el.textContent = fmt(catTotal(cat.key));
+    });
+    document.getElementById('children-total').textContent = fmt(childrenTotal());
+  
+    const gt = grandTotal();
+    document.getElementById('grand-total-val').textContent = fmt(gt) + ' جنيه';
+  
+    document.getElementById('summary-rows').innerHTML = `
+      <div class="summary-row"><span>مصاريف التعليم والدروس</span><span>${fmt(childrenTotal())} جنيه</span></div>
+      ${EXPENSE_CATS.map(cat => `
+        <div class="summary-row"><span>${cat.title}</span><span>${fmt(catTotal(cat.key))} جنيه</span></div>
+      `).join('')}
+    `;
+  
+    const income = num(state.income);
+    const remaining = income - gt;
+    const fill = document.getElementById('eq-fill');
+    const msg = document.getElementById('eq-message');
+  
+    if(income <= 0){
+      fill.style.width = '0%';
+      fill.style.background = 'var(--line)';
+      msg.className = 'eq-message ok';
+      msg.textContent = 'من فضلك أدخلي الدخل الشهري أولاً';
+      return;
+    }
+  
+    const pct = Math.min(100, (gt / income) * 100);
+    fill.style.width = pct + '%';
+  
+    if(remaining === 0){
+      fill.style.background = 'var(--primary)';
+      msg.className = 'eq-message ok';
+      msg.textContent = 'المبلغ مضبوط بالتمام 100%';
+    } else if(remaining > 0){
+      fill.style.background = 'var(--warn)';
+      msg.className = 'eq-message under';
+      msg.textContent = `باقي ${fmt(remaining)} جنيه لم تُوزّع من الدخل`;
+    } else {
+      fill.style.background = 'var(--danger)';
+      msg.className = 'eq-message over';
+      msg.textContent = `تجاوزتِ الدخل بمقدار ${fmt(Math.abs(remaining))} جنيه`;
+    }
+  }
+  
+  /* ---------------- WhatsApp widget + contact modal ---------------- */
+  function initWidget(){
+    const tooltip = document.getElementById('wa-tooltip');
+    setTimeout(() => tooltip.classList.add('show'), 1200);
+    setTimeout(() => tooltip.classList.remove('show'), 6000);
+  
+    document.getElementById('wa-btn').addEventListener('click', () => {
+      renderContactForm();
+      document.getElementById('contact-modal').hidden = false;
+    });
+  }
+  
+  function renderContactForm(){
+    const box = document.querySelector('#contact-modal .modal-box');
+    box.innerHTML = `
+      <button class="close-x" id="contact-close">✕</button>
+      <h2>تواصل مع المبرمج حسين</h2>
+      <p class="sub">اكتب بياناتك وهيوصلك رد في أقرب وقت. تقدري تبعتي أكتر من رسالة براحتك.</p>
+      <div class="field"><label>الاسم الكامل</label><input type="text" id="c-name"></div>
+      <div class="field"><label>رقم الهاتف</label><input type="tel" id="c-phone"></div>
+      <div class="field"><label>البريد الإلكتروني</label><input type="email" id="c-email"></div>
+      <div class="field"><label>الرسالة</label><textarea id="c-msg"></textarea></div>
+      <div class="error-text" id="c-error">من فضلك املأ كل الحقول.</div>
+      <div class="modal-actions">
+        <button class="btn" id="c-submit">إرسال</button>
+      </div>
+    `;
+    document.getElementById('contact-close').addEventListener('click', () => {
+      document.getElementById('contact-modal').hidden = true;
+    });
+    document.getElementById('c-submit').addEventListener('click', submitContact);
+  }
+  
+  async function submitContact(){
+    const name = document.getElementById('c-name').value.trim();
+    const phone = document.getElementById('c-phone').value.trim();
+    const email = document.getElementById('c-email').value.trim();
+    const msg = document.getElementById('c-msg').value.trim();
+    const err = document.getElementById('c-error');
+    const btn = document.getElementById('c-submit');
+  
+    if(!name || !phone || !email || !msg){
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'جاري الإرسال...';
+  
+    const messages = await loadMessages();
+    messages.push({ id: Date.now(), name, phone, email, message: msg, createdAt: new Date().toISOString() });
+    await saveMessages(messages);
+  
+    const box = document.querySelector('#contact-modal .modal-box');
+    box.innerHTML = `
+      <button class="close-x" id="contact-close2">✕</button>
+      <h2>تم الإرسال ✅</h2>
+      <p class="sub">وصلت رسالتك للمبرمج حسين وهيتواصل معاكِ قريب.</p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="send-another">إرسال رسالة تانية</button>
+      </div>
+    `;
+    document.getElementById('contact-close2').addEventListener('click', () => {
+      document.getElementById('contact-modal').hidden = true;
+    });
+    document.getElementById('send-another').addEventListener('click', renderContactForm);
+  }
+  
+  /* ---------------- admin panel ---------------- */
+  function initAdmin(){
+    document.getElementById('admin-link').addEventListener('click', () => {
+      renderAdminGate();
+      document.getElementById('admin-modal').hidden = false;
+    });
+  }
+  
+  function renderAdminGate(){
+    const box = document.getElementById('admin-box');
+    box.innerHTML = `
+      <button class="close-x" id="admin-close">✕</button>
+      <h2>دخول لوحة التحكم</h2>
+      <p class="sub">للمبرمج حسين فقط</p>
+      <div class="field"><input type="password" id="admin-code" placeholder="كود الدخول"></div>
+      <div class="error-text" id="admin-error">كود غلط.</div>
+      <button class="btn" id="admin-unlock" style="width:100%;">دخول</button>
+    `;
+    document.getElementById('admin-close').addEventListener('click', () => {
+      document.getElementById('admin-modal').hidden = true;
+    });
+    document.getElementById('admin-unlock').addEventListener('click', () => {
+      const val = document.getElementById('admin-code').value;
+      if(val === ADMIN_CODE) renderAdminPanel();
+      else document.getElementById('admin-error').style.display = 'block';
+    });
+  }
+  
+  async function renderAdminPanel(){
+    const box = document.getElementById('admin-box');
+    box.innerHTML = `<button class="close-x" id="admin-close2">✕</button><h2>الرسائل الواردة</h2><div id="admin-msgs" class="sub">جاري التحميل...</div>`;
+    document.getElementById('admin-close2').addEventListener('click', () => {
+      document.getElementById('admin-modal').hidden = true;
+    });
+  
+    const messages = (await loadMessages()).sort((a,b) => b.id - a.id);
+    const list = document.getElementById('admin-msgs');
+  
+    if(messages.length === 0){
+      list.innerHTML = `<p class="empty-note">لا توجد رسائل حالياً.</p>`;
+      return;
+    }
+  
+    list.innerHTML = messages.map(m => `
+      <div class="msg-item" data-id="${m.id}">
+        <div class="msg-top"><span>${escapeHtml(m.name)}</span></div>
+        <div class="msg-meta">${escapeHtml(m.phone)} · ${escapeHtml(m.email)}</div>
+        <div class="msg-body">${escapeHtml(m.message)}</div>
+        <div class="msg-actions"><button class="btn small danger-o del-msg">حذف الرسالة</button></div>
+      </div>
+    `).join('');
+  
+    list.querySelectorAll('.del-msg').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const id = Number(e.target.closest('.msg-item').getAttribute('data-id'));
+        const remaining = messages.filter(m => m.id !== id);
+        await saveMessages(remaining);
+        renderAdminPanel();
+      });
+    });
+  }
+  
+  /* ---------------- misc ---------------- */
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+  function escapeAttr(str){
+    return String(str || '').replace(/"/g,'&quot;');
+  }
+  
+  /* ---------------- boot ---------------- */
+  async function boot(){
+    await loadState();
+  
+    document.getElementById('income-input').value = state.income || '';
+    document.getElementById('income-input').addEventListener('input', e => {
+      state.income = e.target.value;
+      updateTotals();
+      queueSave();
+    });
+  
+    document.getElementById('add-child-btn').addEventListener('click', addChild);
+  
+    buildExpenseGrid();
+    renderChildren();
+    updateTotals();
+    initWidget();
+    initAdmin();
+  }
+  
+  boot();
+  </script>
+  </body>
+  </html>
+  
